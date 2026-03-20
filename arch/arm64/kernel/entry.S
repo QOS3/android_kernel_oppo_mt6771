@@ -982,18 +982,12 @@ el0_svc_naked:					// compat entry point
 
 	ldr	x16, [tsk, #TSK_TI_FLAGS]	// check for syscall hooks
 	tst	x16, #_TIF_SYSCALL_WORK
-	b.ne	__sys_trace
-	cmp     wscno, wsc_nr			// check upper syscall limit
-	b.hs	ni_sys
-	mask_nospec64 xscno, xsc_nr, x19	// enforce bounds for syscall number
-#ifdef VENDOR_EDIT
-#ifdef CONFIG_OPLUS_ROOT_CHECK
-	adr x16, oplus_root_check
-#else	
-	ldr	x16, [stbl, xscno, lsl #3]	// address in the syscall table
-#endif /* CONFIG_OPLUS_ROOT_CHECK */
-#endif /* VENDOR_EDIT */
-	blr	x16				// call sys_* routine
+ 	b.ne	__sys_trace
+ 	cmp     wscno, wsc_nr			// check upper syscall limit
+ 	b.hs	ni_sys
+ 	mask_nospec64 xscno, xsc_nr, x19	// enforce bounds for syscall number
+ 	ldr	x16, [stbl, xscno, lsl #3]	// address in the syscall table
+ 	blr	x16				// call sys_* routine
 	b	ret_fast_syscall
 ni_sys:
 	mov	x0, sp
@@ -1018,18 +1012,12 @@ __sys_trace:
 	mov	x1, sp				// pointer to regs
 	cmp	wscno, wsc_nr			// check upper syscall limit
 	b.hs	__ni_sys_trace
-	ldp	x0, x1, [sp]			// restore the syscall args
-	ldp	x2, x3, [sp, #S_X2]
-	ldp	x4, x5, [sp, #S_X4]
-	ldp	x6, x7, [sp, #S_X6]
-#ifdef VENDOR_EDIT
-#ifdef CONFIG_OPLUS_ROOT_CHECK
-	adr x16, oplus_root_check
-#else
-	ldr	x16, [stbl, xscno, lsl #3]	// address in the syscall table
-#endif /* CONFIG_OPLUS_ROOT_CHECK */
-#endif /* VENDOR_EDIT */
-	blr	x16				// call sys_* routine
+ 	ldp	x0, x1, [sp]			// restore the syscall args
+ 	ldp	x2, x3, [sp, #S_X2]
+ 	ldp	x4, x5, [sp, #S_X4]
+ 	ldp	x6, x7, [sp, #S_X6]
+ 	ldr	x16, [stbl, xscno, lsl #3]	// address in the syscall table
+ 	blr	x16				// call sys_* routine
 
 __sys_trace_return:
 	str	x0, [sp, #S_X0]			// save returned x0

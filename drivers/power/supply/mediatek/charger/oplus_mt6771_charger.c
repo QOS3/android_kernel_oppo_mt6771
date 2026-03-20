@@ -205,7 +205,7 @@ bool is_vooc_project(void)
 bool meter_fg_30_get_battery_authenticate(void);
 #endif /* VENDOR_EDIT */
 #ifdef VENDOR_EDIT
-int charger_ic_flag = 1;
+int charger_ic_flag = 4;
 int oplus_which_charger_ic(void)
 {
     return charger_ic_flag;

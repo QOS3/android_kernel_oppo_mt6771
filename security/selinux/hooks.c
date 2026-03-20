@@ -104,7 +104,7 @@ struct selinux_state selinux_state;
 static atomic_t selinux_secmark_refcount = ATOMIC_INIT(0);
 
 #ifdef CONFIG_SECURITY_SELINUX_DEVELOP
-static int selinux_enforcing_boot;
+static int selinux_enforcing_boot = 0;
 
 static int __init enforcing_setup(char *str)
 {
@@ -7015,19 +7015,11 @@ void selinux_complete_init(void)
 	printk(KERN_DEBUG "SELinux:  Completing initialization.\n");
 
 	/* Set up any superblocks initialized prior to the policy load. */
-	printk(KERN_DEBUG "SELinux:  Setting up existing superblocks.\n");
-	iterate_supers(delayed_superblock_init, NULL);
-}
+ 	printk(KERN_DEBUG "SELinux:  Setting up existing superblocks.\n");
+ 	iterate_supers(delayed_superblock_init, NULL);
+ }
 
-#ifdef CONFIG_OPLUS_SECURE_GUARD
-int get_current_security_context(char **context, u32 *context_len)
-{
-	u32 sid = current_sid();
-    return security_sid_to_context(&selinux_state, sid, context, context_len);
-}
-#endif /* CONFIG_OPLUS_SECURE_GUARD */
-
-/* SELinux requires early initialization in order to label
+ /* SELinux requires early initialization in order to label
    all processes and objects when they are created. */
 security_initcall(selinux_init);
 
